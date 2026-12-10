@@ -1,0 +1,25 @@
+[project]
+name = "odds-calculator"
+version = "0.1.0"
+requires-python = ">=3.12"
+# Runtime libraries land in TKT-PLATFORM-001.
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
