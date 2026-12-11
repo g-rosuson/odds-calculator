@@ -1,1 +1,1 @@
-"""Score import and the operator commands."""
+"""Score import, recalculate, and the operator commands."""

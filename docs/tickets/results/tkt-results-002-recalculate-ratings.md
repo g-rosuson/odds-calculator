@@ -10,9 +10,9 @@ As an operator, I want to refit ratings from scores already stored so that I can
 
 ## Definition of done
 
-- [ ] Depends on [TKT-RESULTS-001](./tkt-results-001-import-scores.md)
-- [ ] `python -m app.ingestion.cli recalculate` fits from stored matches and does not download, per [ADR-0003](../../specs/architecture/adr/0003-idempotent-score-import.md)
-- [ ] [CLI-RES-REC-001](../../specs/architecture/cli/results/recalculate.md) and [CLI-RES-REC-002](../../specs/architecture/cli/results/recalculate.md) pass on Compose Postgres
+- [x] Depends on [TKT-RESULTS-001](./tkt-results-001-import-scores.md)
+- [x] `python -m app.ingestion.cli recalculate` fits from stored matches and does not download, per [ADR-0003](../../specs/architecture/adr/0003-idempotent-score-import.md)
+- [x] [CLI-RES-REC-001](../../specs/architecture/cli/results/recalculate.md) and [CLI-RES-REC-002](../../specs/architecture/cli/results/recalculate.md) pass on Compose Postgres
 
 ## Traces
 

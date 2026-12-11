@@ -1,4 +1,4 @@
-"""Collect finished scores and fit ratings when those scores require it."""
+"""Collect finished scores, and fit ratings from scores already stored."""
 
 import hashlib
 import json
@@ -54,9 +54,10 @@ class FinishedScore:
 
 @dataclass(frozen=True)
 class ImportResult:
-    """Whether import finished with the ratings the command should leave current.
+    """Whether the command finished with current ratings.
 
     Success is false when a required fit had no finished matches or failed.
+    Import and recalculate both return this result.
     """
 
     succeeded: bool
@@ -79,11 +80,35 @@ def import_scores(
         )
         if not changed and artifact is not None:
             continue
-        try:
-            publish_ratings(session, competition, artifact_dir)
-        except (NoFinishedMatchesError, FitFailedError):
+        if not _publish_stored_ratings(session, competition, artifact_dir):
             failed = True
     return ImportResult(succeeded=not failed)
+
+
+def recalculate_ratings(
+    session: Session,
+    competitions: Sequence[CompetitionSettings],
+    artifact_dir: Path,
+) -> ImportResult:
+    """Fit from the finished matches already stored. Does not download scores."""
+    failed = False
+    for competition in competitions:
+        if not _publish_stored_ratings(session, competition, artifact_dir):
+            failed = True
+    return ImportResult(succeeded=not failed)
+
+
+def _publish_stored_ratings(
+    session: Session,
+    competition: CompetitionSettings,
+    artifact_dir: Path,
+) -> bool:
+    """Publish ratings from stored matches. False when none exist or the fit fails."""
+    try:
+        publish_ratings(session, competition, artifact_dir)
+    except (NoFinishedMatchesError, FitFailedError):
+        return False
+    return True
 
 
 def finished_scores(frame: pd.DataFrame) -> list[FinishedScore]:
