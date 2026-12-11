@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from app.api.routes.predictions import router as predictions_router
 from app.api.schemas.errors import ErrorBody, ErrorCode, ErrorDetail
 from app.config import get_settings, load_competitions
+from app.predictions.dixon_coles import FitFailedError, NoFinishedMatchesError
 from app.services.prediction_service import (
     InsufficientHistoryError,
     InvalidParametersError,
@@ -64,6 +65,16 @@ def _register_exception_handlers(application: FastAPI) -> None:
         _request: Request, exc: ModelUnavailableError
     ) -> JSONResponse:
         return _error_response(503, "model_unavailable", str(exc))
+
+    @application.exception_handler(FitFailedError)
+    def fit_failed(_request: Request, exc: FitFailedError) -> JSONResponse:
+        return _error_response(500, "internal_error", str(exc))
+
+    @application.exception_handler(NoFinishedMatchesError)
+    def no_finished_matches(
+        _request: Request, exc: NoFinishedMatchesError
+    ) -> JSONResponse:
+        return _error_response(500, "internal_error", str(exc))
 
     @application.exception_handler(RequestValidationError)
     def malformed_parameters(

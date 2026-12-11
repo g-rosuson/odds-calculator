@@ -1,7 +1,7 @@
 """Price a fixture from published ratings."""
 
 import asyncio
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import httpx
@@ -10,7 +10,7 @@ import pytest
 from fastapi import FastAPI
 from sqlalchemy.orm import Session
 
-from app.config import CompetitionSettings
+from app.config import CompetitionSettings, get_settings
 from app.data.models import ModelArtifact, Team, TeamRating
 from app.data.repositories import (
     NewArtifact,
@@ -447,6 +447,250 @@ def test_http_prd_fix_009_ratings_published_after_startup(
     )
 
 
+@pytest.mark.postgres
+def test_http_prd_aso_001_date_specific_price(
+    monkeypatch: pytest.MonkeyPatch,
+    session: Session,
+    stored_frame: pd.DataFrame,
+    premier_league: CompetitionSettings,
+    tmp_path: Path,
+) -> None:
+    """HTTP-PRD-ASO-001. A past date uses earlier matches and does not publish."""
+    as_of = date(2024, 9, 17)
+    earlier = stored_frame.loc[stored_frame["match_date"] < as_of].reset_index(
+        drop=True
+    )
+    assert len(earlier) < len(stored_frame)
+    clubs = _store_frame(session, stored_frame)
+    session.commit()
+    home = clubs["Arsenal"]
+    away = clubs["Man City"]
+    _use_artifact_dir(monkeypatch, tmp_path)
+    try:
+        application = create_app()
+        path = f"/api/v1/predictions/{home.team_id}/{away.team_id}"
+        params = {
+            "competition_id": "1",
+            "season_id": "2024",
+            "as_of": as_of.isoformat(),
+        }
+        first = asyncio.run(_started_get(application, path, params))
+        assert first.status_code == 200
+        body = first.json()
+        _assert_as_of_price(body, earlier, premier_league, home, away, as_of)
+        assert (
+            current_artifact(
+                session,
+                premier_league.competition_id,
+                premier_league.model_version,
+            )
+            is None
+        )
+        assert list(tmp_path.glob("*.pkl")) == []
+
+        artifact = publish_ratings(
+            session,
+            premier_league,
+            tmp_path,
+            fitted_at=FITTED_AT,
+        )
+        artifact_id = artifact.model_artifact_id
+        file_bytes = Path(artifact.file_path).read_bytes()
+        ratings = _rating_rows(session, artifact_id)
+        published = DixonColesModel.load(Path(artifact.file_path))
+        published_price = published.predict_fixture(
+            home.name,
+            away.name,
+            max_goals=premier_league.max_goals,
+        )
+        second = asyncio.run(_started_get(application, path, params))
+        assert second.status_code == 200
+        priced = second.json()
+        _assert_as_of_price(priced, earlier, premier_league, home, away, as_of)
+        assert priced["prediction"]["expected_home_goals"] != pytest.approx(
+            published_price.expected_home_goals
+        )
+        session.expire_all()
+        current = current_artifact(
+            session,
+            premier_league.competition_id,
+            premier_league.model_version,
+        )
+        assert current is not None
+        assert current.model_artifact_id == artifact_id
+        assert Path(current.file_path).read_bytes() == file_bytes
+        assert _rating_rows(session, artifact_id) == ratings
+        assert list(tmp_path.glob("*.pkl")) == [Path(artifact.file_path)]
+    finally:
+        get_settings.cache_clear()
+
+
+@pytest.mark.postgres
+@pytest.mark.usefixtures("session")
+@pytest.mark.parametrize(
+    "as_of",
+    [
+        "yesterday",
+        "2024-13-01",
+        "2024/09/16",
+        "20240916",
+        "2024-9-16",
+        "2024-02-31",
+    ],
+)
+def test_http_prd_aso_002_bad_calendar_date(as_of: str) -> None:
+    """HTTP-PRD-ASO-002. A value that is not YYYY-MM-DD is invalid_parameters."""
+    response = asyncio.run(
+        _started_get(
+            create_app(),
+            "/api/v1/predictions/1/2",
+            {"competition_id": "1", "season_id": "2024", "as_of": as_of},
+        )
+    )
+    assert response.status_code == 400
+    detail = _detail(response)
+    assert detail["code"] == "invalid_parameters"
+    assert detail["message"]
+
+
+@pytest.mark.postgres
+def test_http_prd_aso_003_date_specific_fit_fails(
+    monkeypatch: pytest.MonkeyPatch,
+    session: Session,
+    stored_frame: pd.DataFrame,
+    premier_league: CompetitionSettings,
+    tmp_path: Path,
+) -> None:
+    """HTTP-PRD-ASO-003. No finished match before the date returns internal_error."""
+    clubs = _store_frame(session, stored_frame)
+    session.commit()
+    artifact = publish_ratings(
+        session,
+        premier_league,
+        tmp_path,
+        fitted_at=FITTED_AT,
+    )
+    artifact_id = artifact.model_artifact_id
+    file_bytes = Path(artifact.file_path).read_bytes()
+    ratings = _rating_rows(session, artifact_id)
+    home = clubs["Arsenal"]
+    away = clubs["Man City"]
+    _use_artifact_dir(monkeypatch, tmp_path)
+    try:
+        response = asyncio.run(
+            _started_get(
+                create_app(),
+                f"/api/v1/predictions/{home.team_id}/{away.team_id}",
+                {
+                    "competition_id": "1",
+                    "season_id": "2024",
+                    "as_of": "2024-08-17",
+                },
+            )
+        )
+        assert response.status_code == 500
+        detail = _detail(response)
+        assert detail["code"] == "internal_error"
+        assert detail["message"]
+        session.expire_all()
+        current = current_artifact(
+            session,
+            premier_league.competition_id,
+            premier_league.model_version,
+        )
+        assert current is not None
+        assert current.model_artifact_id == artifact_id
+        assert Path(current.file_path).read_bytes() == file_bytes
+        assert _rating_rows(session, artifact_id) == ratings
+    finally:
+        get_settings.cache_clear()
+
+
+@pytest.mark.postgres
+def test_fr_prd_fix_009_as_of_window_minimum(
+    session: Session,
+    stored_frame: pd.DataFrame,
+    premier_league: CompetitionSettings,
+    tmp_path: Path,
+) -> None:
+    """FR-PRD-FIX-009. Fewer than five matches before as_of is insufficient_history."""
+    as_of = date(2024, 9, 16)
+    clubs = _store_frame(session, stored_frame)
+    ipswich = team_by_name(session, "Ipswich")
+    document_id = finished_matches(
+        session,
+        premier_league.competition_id,
+        premier_league.season_ids(),
+    )[0].raw_document_id
+    opponents = (
+        (date(2024, 8, 17), "Arsenal"),
+        (date(2024, 8, 18), "Chelsea"),
+        (date(2024, 8, 19), "Liverpool"),
+        (date(2024, 8, 20), "Man City"),
+        (date(2024, 10, 16), "Newcastle"),
+        (date(2024, 10, 17), "Brighton"),
+    )
+    for index, (match_date, opponent) in enumerate(opponents):
+        upsert_match(
+            session,
+            NewMatch(
+                fixture_key=f"ipswich-{index}",
+                competition_id=1,
+                season_id=2024,
+                home_team_id=ipswich.team_id,
+                away_team_id=clubs[opponent].team_id,
+                match_date=match_date,
+                goals_home=1,
+                goals_away=0,
+                raw_document_id=document_id,
+            ),
+        )
+    session.commit()
+    artifact = publish_ratings(
+        session,
+        premier_league,
+        tmp_path,
+        fitted_at=FITTED_AT,
+    )
+    artifact_id = artifact.model_artifact_id
+    file_bytes = Path(artifact.file_path).read_bytes()
+    home = clubs["Arsenal"]
+    application = create_app()
+    path = f"/api/v1/predictions/{home.team_id}/{ipswich.team_id}"
+    published = asyncio.run(
+        _started_get(
+            application,
+            path,
+            {"competition_id": "1", "season_id": "2024"},
+        )
+    )
+    assert published.status_code == 200
+    response = asyncio.run(
+        _started_get(
+            application,
+            path,
+            {
+                "competition_id": "1",
+                "season_id": "2024",
+                "as_of": as_of.isoformat(),
+            },
+        )
+    )
+    assert response.status_code == 422
+    detail = _detail(response)
+    assert detail["code"] == "insufficient_history"
+    assert "Ipswich" in detail["message"]
+    session.expire_all()
+    current = current_artifact(
+        session,
+        premier_league.competition_id,
+        premier_league.model_version,
+    )
+    assert current is not None
+    assert current.model_artifact_id == artifact_id
+    assert Path(current.file_path).read_bytes() == file_bytes
+
+
 def _assert_document(body: dict[str, object]) -> None:
     assert set(body) == PRICE_KEYS
     match = body["match"]
@@ -484,6 +728,66 @@ def _assert_document(body: dict[str, object]) -> None:
         )
     assert home_metrics["matches_played"] == quality["home_matches_played"]
     assert away_metrics["matches_played"] == quality["away_matches_played"]
+
+
+def _assert_as_of_price(
+    body: dict[str, object],
+    earlier: pd.DataFrame,
+    competition: CompetitionSettings,
+    home: Team,
+    away: Team,
+    as_of: date,
+) -> None:
+    _assert_document(body)
+    match = body["match"]
+    quality = body["data_quality"]
+    assert isinstance(match, dict)
+    assert isinstance(quality, dict)
+    assert match["home_team_id"] == home.team_id
+    assert match["home_team"] == home.name
+    assert match["away_team_id"] == away.team_id
+    assert match["away_team"] == away.name
+    assert match["competition_id"] == competition.competition_id
+    assert match["season_id"] == 2024
+    assert quality["as_of"] == as_of.isoformat()
+    assert quality["matches_fitted"] == len(earlier)
+    assert quality["seasons_fitted"] == ["2024-2025"]
+    assert quality["min_matches_required"] == competition.min_matches
+    assert quality["model_version"] == competition.model_version
+    assert quality["home_matches_played"] == _played(earlier, home.name)
+    assert quality["away_matches_played"] == _played(earlier, away.name)
+    model = DixonColesModel()
+    model.fit(earlier, xi=competition.xi)
+    parameters = model.parameters()
+    home_strength = parameters.club(home.name)
+    away_strength = parameters.club(away.name)
+    home_metrics = body["home_metrics"]
+    away_metrics = body["away_metrics"]
+    assert isinstance(home_metrics, dict)
+    assert isinstance(away_metrics, dict)
+    assert home_metrics["attack"] == pytest.approx(home_strength.attack)
+    assert home_metrics["defence"] == pytest.approx(home_strength.defence)
+    assert away_metrics["attack"] == pytest.approx(away_strength.attack)
+    assert away_metrics["defence"] == pytest.approx(away_strength.defence)
+    _assert_matches_model(body, model, competition.max_goals)
+
+
+def _played(frame: pd.DataFrame, name: str) -> int:
+    return int(((frame["team_home"] == name) | (frame["team_away"] == name)).sum())
+
+
+def _rating_rows(
+    session: Session, artifact_id: int
+) -> list[tuple[int, float, float, int]]:
+    return [
+        (row.team_id, float(row.attack), float(row.defence), row.matches_played)
+        for row in ratings_for_artifact(session, artifact_id)
+    ]
+
+
+def _use_artifact_dir(monkeypatch: pytest.MonkeyPatch, artifact_dir: Path) -> None:
+    monkeypatch.setenv("ARTIFACT_DIR", str(artifact_dir))
+    get_settings.cache_clear()
 
 
 def _assert_matches_model(

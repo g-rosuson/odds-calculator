@@ -1,7 +1,10 @@
-"""Price a fixture from published ratings."""
+"""Price a fixture from published ratings or from matches before a date."""
 
-from collections.abc import Sequence
+import logging
+import re
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from threading import Lock
 from typing import Final, cast
@@ -9,24 +12,33 @@ from typing import Final, cast
 from sqlalchemy.orm import Session
 
 from app.config import CompetitionSettings, Settings, load_competitions
-from app.data.models import Competition, ModelArtifact, Season, Team, TeamRating
+from app.data.models import Competition, Match, ModelArtifact, Season, Team, TeamRating
 from app.data.repositories import (
     current_artifact,
+    finished_matches,
     get_competition,
     get_season,
     get_team,
     ratings_for_artifact,
 )
 from app.predictions.base import FairOdds, FixturePrediction, fair_odds
-from app.predictions.dixon_coles import DixonColesModel
+from app.predictions.dixon_coles import (
+    DixonColesModel,
+    FitFailedError,
+    NoFinishedMatchesError,
+    fit_temporary,
+)
+
+logger = logging.getLogger(__name__)
 
 MIN_GOAL_GRID: Final = 1
 MAX_GOAL_GRID: Final = 15
 PUBLISHED_MODEL_NAME: Final = "dixon-coles"
+CALENDAR_DATE: Final = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 class InvalidParametersError(Exception):
-    """A club is repeated, an id is not positive, or the goal grid is out of range."""
+    """An identifier, a repeated club, the goal grid, or as_of is invalid."""
 
 
 class NotFoundError(Exception):
@@ -92,12 +104,12 @@ class DataQuality:
     away_matches_played: int
     min_matches_required: int
     model_version: str
-    as_of: None
+    as_of: date | None
 
 
 @dataclass(frozen=True)
 class PublishedPrice:
-    """A fixture price taken from the current artifact."""
+    """A fixture price from published ratings or from a temporary fit."""
 
     match: FixtureMatch
     home_metrics: ClubMetrics
@@ -119,7 +131,19 @@ _loaded: _LoadedModel | None = None
 _loaded_guard = Lock()
 
 
-def price_published_fixture(
+@dataclass(frozen=True)
+class _AcceptedRequest:
+    """Clubs, competition, and goal grid after the gates have passed."""
+
+    competition: Competition
+    season: Season
+    home: Team
+    away: Team
+    configured: CompetitionSettings
+    goal_grid: int
+
+
+def price_fixture(
     session: Session,
     settings: Settings,
     *,
@@ -128,8 +152,34 @@ def price_published_fixture(
     competition_id: int,
     season_id: int,
     max_goals: int | None,
+    as_of: str | None = None,
 ) -> PublishedPrice:
-    """Price one fixture from the current artifact, reloading it when it changed."""
+    """Price one fixture from published ratings, or from matches before as_of."""
+    as_of_date = _require_calendar_date(as_of)
+    accepted = _accepted_request(
+        session,
+        settings,
+        home_team_id=home_team_id,
+        away_team_id=away_team_id,
+        competition_id=competition_id,
+        season_id=season_id,
+        max_goals=max_goals,
+    )
+    if as_of_date is None:
+        return _price_published(session, accepted)
+    return _price_as_of(session, accepted, as_of_date)
+
+
+def _accepted_request(
+    session: Session,
+    settings: Settings,
+    *,
+    home_team_id: int,
+    away_team_id: int,
+    competition_id: int,
+    season_id: int,
+    max_goals: int | None,
+) -> _AcceptedRequest:
     _require_request(
         home_team_id,
         away_team_id,
@@ -142,37 +192,181 @@ def price_published_fixture(
     home = _require_club(session, home_team_id)
     away = _require_club(session, away_team_id)
     configured = _require_configured(settings, competition.competition_id)
+    goal_grid = configured.max_goals if max_goals is None else max_goals
+    return _AcceptedRequest(
+        competition=competition,
+        season=season,
+        home=home,
+        away=away,
+        configured=configured,
+        goal_grid=goal_grid,
+    )
+
+
+def _price_published(session: Session, accepted: _AcceptedRequest) -> PublishedPrice:
+    """Price from the current artifact, reloading the pickle when it changed."""
+    configured = accepted.configured
     artifact = current_artifact(
         session,
-        competition.competition_id,
+        accepted.competition.competition_id,
         configured.model_version,
     )
     if artifact is None:
         raise ModelUnavailableError("No published ratings are available.")
     home_rating, away_rating = _require_history(
-        home,
-        away,
+        accepted.home,
+        accepted.away,
         ratings_for_artifact(session, artifact.model_artifact_id),
         configured.min_matches,
     )
-    goal_grid = configured.max_goals if max_goals is None else max_goals
     predicted = _published_model(artifact).predict_fixture(
-        home.name,
-        away.name,
-        max_goals=goal_grid,
+        accepted.home.name,
+        accepted.away.name,
+        max_goals=accepted.goal_grid,
     )
-    return _price(
-        home,
-        away,
-        season.season_id,
-        competition.competition_id,
-        home_rating,
-        away_rating,
-        artifact,
-        configured,
+    return _priced(
+        accepted.home,
+        accepted.away,
+        accepted.season.season_id,
+        accepted.competition.competition_id,
+        _metrics(home_rating),
+        _metrics(away_rating),
         predicted,
         fair_odds(predicted),
+        DataQuality(
+            matches_fitted=artifact.match_count,
+            seasons_fitted=[str(name) for name in artifact.seasons],
+            home_matches_played=home_rating.matches_played,
+            away_matches_played=away_rating.matches_played,
+            min_matches_required=configured.min_matches,
+            model_version=artifact.model_version,
+            as_of=None,
+        ),
     )
+
+
+def _price_as_of(
+    session: Session, accepted: _AcceptedRequest, as_of: date
+) -> PublishedPrice:
+    """Fit matches dated before as_of. Leave the published ratings in place."""
+    configured = accepted.configured
+    matches = finished_matches(
+        session,
+        accepted.competition.competition_id,
+        configured.season_ids(),
+        before=as_of,
+    )
+    try:
+        fitted = fit_temporary(session, matches, xi=configured.xi)
+    except NoFinishedMatchesError:
+        logger.error(
+            "As-of fit found no finished matches for competition %s before %s",
+            accepted.competition.competition_id,
+            as_of.isoformat(),
+        )
+        raise
+    except FitFailedError:
+        logger.exception(
+            "As-of fit failed for competition %s before %s",
+            accepted.competition.competition_id,
+            as_of.isoformat(),
+        )
+        raise
+    home_played, away_played = _require_window_history(
+        accepted.home,
+        accepted.away,
+        fitted.counts,
+        configured.min_matches,
+    )
+    try:
+        home_strength = fitted.parameters.club(accepted.home.name)
+        away_strength = fitted.parameters.club(accepted.away.name)
+    except KeyError as exc:
+        logger.exception(
+            "As-of fit failed for competition %s before %s",
+            accepted.competition.competition_id,
+            as_of.isoformat(),
+        )
+        raise FitFailedError("Dixon-Coles fit failed.") from exc
+    predicted = fitted.model.predict_fixture(
+        accepted.home.name,
+        accepted.away.name,
+        max_goals=accepted.goal_grid,
+    )
+    return _priced(
+        accepted.home,
+        accepted.away,
+        accepted.season.season_id,
+        accepted.competition.competition_id,
+        ClubMetrics(
+            attack=home_strength.attack,
+            defence=home_strength.defence,
+            matches_played=home_played,
+        ),
+        ClubMetrics(
+            attack=away_strength.attack,
+            defence=away_strength.defence,
+            matches_played=away_played,
+        ),
+        predicted,
+        fair_odds(predicted),
+        DataQuality(
+            matches_fitted=len(matches),
+            seasons_fitted=_seasons_in_window(configured, matches),
+            home_matches_played=home_played,
+            away_matches_played=away_played,
+            min_matches_required=configured.min_matches,
+            model_version=configured.model_version,
+            as_of=as_of,
+        ),
+    )
+
+
+def _require_calendar_date(value: str | None) -> date | None:
+    if value is None:
+        return None
+    if CALENDAR_DATE.fullmatch(value) is None:
+        raise InvalidParametersError("as_of must be a calendar date YYYY-MM-DD.")
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        raise InvalidParametersError(
+            "as_of must be a calendar date YYYY-MM-DD."
+        ) from None
+
+
+def _require_window_history(
+    home: Team,
+    away: Team,
+    counts: Mapping[str, int],
+    minimum: int,
+) -> tuple[int, int]:
+    home_played = counts.get(home.name, 0)
+    away_played = counts.get(away.name, 0)
+    short = [
+        club.name
+        for club, played in ((home, home_played), (away, away_played))
+        if played < minimum
+    ]
+    if short:
+        names = ", ".join(short)
+        raise InsufficientHistoryError(
+            f"{names} has fewer than {minimum} finished matches in the fitted window."
+        )
+    return home_played, away_played
+
+
+def _seasons_in_window(
+    configured: CompetitionSettings, matches: Sequence[Match]
+) -> list[str]:
+    present = {match.season_id for match in matches}
+    return [
+        name
+        for name, season_id in zip(
+            configured.seasons, configured.season_ids(), strict=True
+        )
+        if season_id in present
+    ]
 
 
 def _require_request(
@@ -288,17 +482,16 @@ def _published_model(artifact: ModelArtifact) -> DixonColesModel:
         return loaded
 
 
-def _price(
+def _priced(
     home: Team,
     away: Team,
     season_id: int,
     competition_id: int,
-    home_rating: TeamRating,
-    away_rating: TeamRating,
-    artifact: ModelArtifact,
-    configured: CompetitionSettings,
+    home_metrics: ClubMetrics,
+    away_metrics: ClubMetrics,
     predicted: FixturePrediction,
     odds: FairOdds,
+    quality: DataQuality,
 ) -> PublishedPrice:
     return PublishedPrice(
         match=FixtureMatch(
@@ -309,8 +502,8 @@ def _price(
             competition_id=competition_id,
             season_id=season_id,
         ),
-        home_metrics=_metrics(home_rating),
-        away_metrics=_metrics(away_rating),
+        home_metrics=home_metrics,
+        away_metrics=away_metrics,
         prediction=PricePrediction(
             model=PUBLISHED_MODEL_NAME,
             expected_home_goals=predicted.expected_home_goals,
@@ -326,15 +519,7 @@ def _price(
                 away_win=odds.away_win,
             ),
         ),
-        data_quality=DataQuality(
-            matches_fitted=artifact.match_count,
-            seasons_fitted=[str(name) for name in artifact.seasons],
-            home_matches_played=home_rating.matches_played,
-            away_matches_played=away_rating.matches_played,
-            min_matches_required=configured.min_matches,
-            model_version=artifact.model_version,
-            as_of=None,
-        ),
+        data_quality=quality,
     )
 
 
