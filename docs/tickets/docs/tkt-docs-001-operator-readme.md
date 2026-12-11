@@ -10,9 +10,9 @@ As an operator, I want the README to show the fit, the import and recalculate co
 
 ## Definition of done
 
-- [ ] Depends on [TKT-RESULTS-002](../results/tkt-results-002-recalculate-ratings.md) and [TKT-PREDICTIONS-002](../predictions/tkt-predictions-002-price-as-of.md)
-- [ ] README states the fit inputs, `xi`, and fair odds as the reciprocal of probability, and links [FR-FIT-MDL-001](../../specs/requirements/fr/model/fit.md), [NFR-ACC-FIT-001](../../specs/requirements/nfr/accuracy/model.md), and [FR-PRD-FIX-005](../../specs/requirements/fr/predictions/fixture.md)
-- [ ] README gives the import and recalculate commands from [CLI acceptance](../../specs/architecture/cli/README.md) and a curl example for [HTTP-PRD-FIX-001](../../specs/architecture/http/predictions/fixture.md)
+- [x] Depends on [TKT-RESULTS-002](../results/tkt-results-002-recalculate-ratings.md) and [TKT-PREDICTIONS-002](../predictions/tkt-predictions-002-price-as-of.md)
+- [x] README states the fit inputs, `xi`, and fair odds as the reciprocal of probability, and links [FR-FIT-MDL-001](../../specs/requirements/fr/model/fit.md), [NFR-ACC-FIT-001](../../specs/requirements/nfr/accuracy/model.md), and [FR-PRD-FIX-005](../../specs/requirements/fr/predictions/fixture.md)
+- [x] README gives the import and recalculate commands from [CLI acceptance](../../specs/architecture/cli/README.md) and a curl example for [HTTP-PRD-FIX-001](../../specs/architecture/http/predictions/fixture.md)
 
 ## Traces
 
