@@ -11,7 +11,9 @@ from app.data.models import Base
 config = context.config
 
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # Leave application loggers enabled. The default disables every logger
+    # imported before a migration, which hides the import command's logs.
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 target_metadata = Base.metadata
 
