@@ -1,0 +1,67 @@
+"""Application factory, API mount, and error handlers."""
+
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+from app.api.routes.predictions import router as predictions_router
+from app.api.schemas.errors import ErrorBody, ErrorCode, ErrorDetail
+from app.config import get_settings, load_competitions
+from app.services.prediction_service import ModelUnavailableError
+
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(_application: FastAPI) -> AsyncIterator[None]:
+    """Start without a published artifact and keep serving price requests."""
+    settings = get_settings()
+    load_competitions(settings.competitions_file)
+    yield
+
+
+def create_app() -> FastAPI:
+    """Build the FastAPI application mounted at /api/v1."""
+    application = FastAPI(lifespan=lifespan)
+    application.include_router(predictions_router, prefix="/api/v1")
+    _register_exception_handlers(application)
+    return application
+
+
+def _error_response(status_code: int, code: ErrorCode, message: str) -> JSONResponse:
+    body = ErrorBody(detail=ErrorDetail(code=code, message=message))
+    return JSONResponse(status_code=status_code, content=body.model_dump())
+
+
+def _register_exception_handlers(application: FastAPI) -> None:
+    @application.exception_handler(ModelUnavailableError)
+    def model_unavailable(
+        _request: Request, exc: ModelUnavailableError
+    ) -> JSONResponse:
+        return _error_response(503, "model_unavailable", str(exc))
+
+    @application.exception_handler(RequestValidationError)
+    def malformed_parameters(
+        _request: Request, _exc: RequestValidationError
+    ) -> JSONResponse:
+        return _error_response(
+            400,
+            "invalid_parameters",
+            "Request parameters are invalid.",
+        )
+
+    @application.exception_handler(Exception)
+    def unhandled(_request: Request, _exc: Exception) -> JSONResponse:
+        logger.exception("Unhandled error")
+        return _error_response(
+            500,
+            "internal_error",
+            "The request could not be completed.",
+        )
+
+
+app = create_app()
