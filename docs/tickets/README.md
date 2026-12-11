@@ -72,14 +72,15 @@ As a …, I want … so that ….
 Build down the list. Later tickets assume the earlier ones in their dependency line.
 
 1. [TKT-WORKFLOW-001](./workflow/tkt-workflow-001-agent-cycle.md) — Ruff and pytest gate, then the two automations
-2. [TKT-PLATFORM-001](./platform/tkt-platform-001-scaffold-service.md) — process, settings, Compose
-3. [TKT-PLATFORM-002](./platform/tkt-platform-002-schema-and-repositories.md) — tables and repositories
-4. [TKT-MODEL-001](./model/tkt-model-001-fit-dixon-coles.md) — fit and publish ratings
-5. [TKT-RESULTS-001](./results/tkt-results-001-import-scores.md) — download scores and fit when they change
-6. [TKT-RESULTS-002](./results/tkt-results-002-recalculate-ratings.md) — refit from stored scores
-7. [TKT-PREDICTIONS-001](./predictions/tkt-predictions-001-price-fixture.md) — price from published ratings
-8. [TKT-PREDICTIONS-002](./predictions/tkt-predictions-002-price-as-of.md) — price as of a past date
-9. [TKT-DOCS-001](./docs/tkt-docs-001-operator-readme.md) — operator commands
+2. [TKT-WORKFLOW-002](./workflow/tkt-workflow-002-linear-done.md) — move the Linear issue to Done after the work merges
+3. [TKT-PLATFORM-001](./platform/tkt-platform-001-scaffold-service.md) — process, settings, Compose
+4. [TKT-PLATFORM-002](./platform/tkt-platform-002-schema-and-repositories.md) — tables and repositories
+5. [TKT-MODEL-001](./model/tkt-model-001-fit-dixon-coles.md) — fit and publish ratings
+6. [TKT-RESULTS-001](./results/tkt-results-001-import-scores.md) — download scores and fit when they change
+7. [TKT-RESULTS-002](./results/tkt-results-002-recalculate-ratings.md) — refit from stored scores
+8. [TKT-PREDICTIONS-001](./predictions/tkt-predictions-001-price-fixture.md) — price from published ratings
+9. [TKT-PREDICTIONS-002](./predictions/tkt-predictions-002-price-as-of.md) — price as of a past date
+10. [TKT-DOCS-001](./docs/tkt-docs-001-operator-readme.md) — operator commands
 
 ## Domains
 
