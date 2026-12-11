@@ -1,8 +1,12 @@
 # Doing the work
 
-A Linear issue moved to **Ready** starts this. The branch does not exist yet. The move is the start.
+A Linear issue moved to **In Progress** starts this. The branch does not exist yet. The move is the start.
 
-One agent takes that issue. If several issues are Ready and they do not depend on each other, each one gets its own agent.
+One agent takes that issue. If several issues are In Progress and they do not depend on each other, each one gets its own agent.
+
+## Before the pull request
+
+On every ticket, finish each definition-of-done item and change it to `- [x]` in the ticket file when it is done. Do that before you open the pull request.
 
 ## What the agent does
 
@@ -11,6 +15,7 @@ One agent takes that issue. If several issues are Ready and they do not depend o
 3. Open a pull request.
 4. Comment the proof on that pull request.
 5. Merge when the checks pass and the change stays inside the rules that already exist.
+6. Move that Linear issue to **Done** after the pull request has merged.
 
 The proof is three things:
 
@@ -28,7 +33,7 @@ The agent pings a person and does not merge when the change adds something the c
 - A new architecture decision.
 - A new top-level package, a new dependency direction, or a new error code.
 
-The person approves that change, or sends it back. The agent does not talk another agent into calling it done.
+The person approves that change, or sends it back. The agent does not talk another agent into calling it done. Until that pull request merges, leave the Linear issue where it is.
 
 ## When a mistake comes back
 

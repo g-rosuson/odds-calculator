@@ -12,15 +12,13 @@ A change under `docs/specs/` still needs a person. `CODEOWNERS` names who that i
 
 ## Linear
 
-Add a stage named **Ready**. Moving an issue to Ready is the only way planned work starts.
-
 Write the issue so an agent can act on it without guessing. Say what done looks like, and name the behavior to run.
 
 ## Routine: do the work
 
-Trigger: a Linear issue moves to **Ready**.
+Trigger: a Linear issue moves to **In Progress**.
 
-The routine starts one cloud agent for that issue. The agent follows [Doing the work](./doing-the-work.md). It opens the pull request itself. It can comment on the pull request, and it can merge when the checks pass.
+The routine starts one cloud agent for that issue. The agent follows [Doing the work](./doing-the-work.md). It opens the pull request itself. It can comment on the pull request, it can merge when the checks pass, and it can update that Linear issue. After the merge, it moves the issue to **Done**.
 
 It does not run again on later pushes to that pull request. The checks cover those.
 
@@ -38,4 +36,4 @@ Create a pull request label named `review-fix`. In the routine, ignore a merge w
 - The feature-map driver files exist and pass.
 - `CODEOWNERS` still asks a person to review `docs/specs/`.
 
-Until then a Ready issue or a merge to `main` would start an agent that cannot reject a bad change.
+Until then an In Progress issue or a merge to `main` would start an agent that cannot reject a bad change.

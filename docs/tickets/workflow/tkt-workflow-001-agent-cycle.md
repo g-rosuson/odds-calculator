@@ -14,9 +14,9 @@ As a maintainer, I want Ruff and pytest to gate every pull request so that a clo
 - [ ] A test fails if that Ruff rule set shrinks.
 - [ ] `.github/workflows/checks.yml` runs on pull requests and on pushes to the default branch: `uv sync`, `uv run ruff format --check`, `uv run ruff check`, `uv run pytest`.
 - [ ] `CODEOWNERS` requires a review for `docs/specs/`.
-- [ ] You, after this change is on the default branch: require that Actions check before merge. Leave auto-merge off until the checks are required and the feature-map driver files named in [Set it up](../../agent-workflow/set-it-up.md) exist and pass.
-- [ ] You, in the Grok Build Automations editor, after `docs/agent-workflow/` is on the default branch: create the ticket agent. Trigger is a Linear issue moved to Ready. It follows [Doing the work](../../agent-workflow/doing-the-work.md), opens the pull request, comments the proof, and does not run again on later pushes.
-- [ ] You, in the same editor: create the release walk. Trigger is a pull request merged to the default branch. It follows [Reviewing a merge](../../agent-workflow/reviewing-a-merge.md). If the command for that behavior is missing, it stops and opens nothing. A fix that touches `docs/specs/` waits for a person.
+- [ ] You, after this change is on the default branch: require that Actions check before merge. Leave auto-merge off until the checks are required and the feature-map driver files exist and pass, as [Set it up](../../agent-workflow/set-it-up.md) describes.
+- [ ] You, in the Grok Build Automations editor, after `docs/agent-workflow/` is on the default branch: create the do-the-work routine. Trigger is a Linear issue moved to In Progress. It does not also run on later pushes. It follows [Doing the work](../../agent-workflow/doing-the-work.md), opens the pull request, and comments the proof.
+- [ ] You, in the same editor: create the review routine. Trigger is a pull request merged to the default branch. It follows [Reviewing a merge](../../agent-workflow/reviewing-a-merge.md). If a feature-map driver file is missing, it stops and opens nothing. Otherwise it opens one fix pull request per bug and labels it `review-fix`. A fix that touches `docs/specs/` waits for a person.
 
 ## Traces
 

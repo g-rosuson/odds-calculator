@@ -1,11 +1,7 @@
 ---
 name: writing-tickets
 description: >-
-  Create and edit markdown tickets under docs/tickets. Covers ID
-  allocation, git branch line, labels, user story, definition of
-  done, Traces, and file layout. Use when adding or editing a
-  ticket, user story, or work slice, or when the user asks to write
-  a TKT-* item.
+    Create and edit markdown tickets under docs/tickets. Covers ID allocation, git branch line, labels, user story, definition of done, Traces, and file layout. Use when adding or editing a ticket, user story, or work slice, or when the user asks to write a TKT-* item.
 ---
 
 # Purpose
@@ -33,17 +29,17 @@ For FR / HTTP / CLIENT IDs and where behavior belongs, use [writing-docs](../wri
 - ID: `TKT-<DOMAIN>-###` — e.g. `TKT-UI-001`
 - Filename: `tkt-<domain>-###-<short-kebab-slug>.md`
 - Branch (required, directly under the title): `<prefix>/tkt-<domain>-###-<slug>`
-  - Prefix from the label: `feature` → `feat`, otherwise the label (`fix`, `chore`, `docs`, `spike`)
+    - Prefix from the label: `feature` → `feat`, otherwise the label (`fix`, `chore`, `docs`, `spike`)
 
 # Labels
 
-| Label | Use |
-|-------|-----|
-| `feature` | New or extended product behavior |
-| `fix` | Correct broken behavior |
-| `chore` | Non-user-facing / shared infrastructure |
-| `docs` | Specs or guides only |
-| `spike` | Time-boxed investigation |
+| Label     | Use                                     |
+| --------- | --------------------------------------- |
+| `feature` | New or extended product behavior        |
+| `fix`     | Correct broken behavior                 |
+| `chore`   | Non-user-facing / shared infrastructure |
+| `docs`    | Specs or guides only                    |
+| `spike`   | Time-boxed investigation                |
 
 # Shape
 
