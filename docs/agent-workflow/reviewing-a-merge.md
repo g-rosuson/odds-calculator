@@ -14,7 +14,7 @@ The agent that did the work is the one that moves the Linear issue to **Done**. 
 4. Put the same proof on it: the command, the result, and a screenshot or video when there is something to look at.
 5. Merge the fix when the checks pass and the proof matches the bug.
 
-A fix that adds a new requirement, a new architecture decision, a new package, a new dependency direction, or a new error code waits for a person. So does a proof that fails, or a proof for a different behavior than the bug.
+A fix that adds a new requirement, a new architecture decision, a new package, a new dependency direction, or a new error code waits for a person. A fix that touches `docs/specs/` waits for a person. So does a proof that fails, or a proof for a different behavior than the bug.
 
 ## What a person looks at
 
