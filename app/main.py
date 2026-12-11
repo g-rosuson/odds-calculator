@@ -11,7 +11,12 @@ from fastapi.responses import JSONResponse
 from app.api.routes.predictions import router as predictions_router
 from app.api.schemas.errors import ErrorBody, ErrorCode, ErrorDetail
 from app.config import get_settings, load_competitions
-from app.services.prediction_service import ModelUnavailableError
+from app.services.prediction_service import (
+    InsufficientHistoryError,
+    InvalidParametersError,
+    ModelUnavailableError,
+    NotFoundError,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +43,22 @@ def _error_response(status_code: int, code: ErrorCode, message: str) -> JSONResp
 
 
 def _register_exception_handlers(application: FastAPI) -> None:
+    @application.exception_handler(InvalidParametersError)
+    def invalid_parameters(
+        _request: Request, exc: InvalidParametersError
+    ) -> JSONResponse:
+        return _error_response(400, "invalid_parameters", str(exc))
+
+    @application.exception_handler(NotFoundError)
+    def not_found(_request: Request, exc: NotFoundError) -> JSONResponse:
+        return _error_response(404, "not_found", str(exc))
+
+    @application.exception_handler(InsufficientHistoryError)
+    def insufficient_history(
+        _request: Request, exc: InsufficientHistoryError
+    ) -> JSONResponse:
+        return _error_response(422, "insufficient_history", str(exc))
+
     @application.exception_handler(ModelUnavailableError)
     def model_unavailable(
         _request: Request, exc: ModelUnavailableError

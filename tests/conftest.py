@@ -2,18 +2,21 @@
 
 import os
 from collections.abc import Iterator
+from datetime import date
 from pathlib import Path
 
+import pandas as pd
 import pytest
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 
-from app.config import get_settings
+from app.config import CompetitionSettings, get_settings, load_competitions
 from app.data.database import _engine
 
 ROOT = Path(__file__).resolve().parents[1]
+FRAME_PATH = ROOT / "tests" / "fixtures" / "dixon_coles_frame.csv"
 DEFAULT_URL = "postgresql+psycopg://odds:odds@localhost:5432/odds"
 TRUNCATE = """
 TRUNCATE TABLE
@@ -26,6 +29,26 @@ TRUNCATE TABLE
     competition
 RESTART IDENTITY CASCADE
 """
+
+
+def load_stored_frame() -> pd.DataFrame:
+    """Return the stored finished-match frame."""
+    frame = pd.read_csv(FRAME_PATH)
+    frame["match_date"] = [
+        date.fromisoformat(value) for value in frame["match_date"].astype(str)
+    ]
+    return frame
+
+
+@pytest.fixture(scope="module")
+def stored_frame() -> pd.DataFrame:
+    return load_stored_frame()
+
+
+@pytest.fixture(scope="module")
+def premier_league() -> CompetitionSettings:
+    document = load_competitions(ROOT / "config" / "competitions.yml")
+    return document.competitions[0]
 
 
 @pytest.fixture(scope="session")
