@@ -10,7 +10,8 @@ from sqlalchemy.orm import Session
 from app.api.schemas.prediction import FixturePrice
 from app.config import Settings, get_settings
 from app.data.database import open_session
-from app.services.prediction_service import PublishedPrice, price_published_fixture
+from app.services.prediction_service import PublishedPrice
+from app.services.prediction_service import price_fixture as price_requested_fixture
 
 router = APIRouter()
 
@@ -34,10 +35,11 @@ def price_fixture(
     session: SessionDep,
     settings: SettingsDep,
     max_goals: int | None = None,
+    as_of: str | None = None,
 ) -> FixturePrice:
-    """Price one fixture from published ratings."""
+    """Price one fixture from published ratings, or from matches before as_of."""
     return _wire(
-        price_published_fixture(
+        price_requested_fixture(
             session,
             settings,
             home_team_id=home_team_id,
@@ -45,6 +47,7 @@ def price_fixture(
             competition_id=competition_id,
             season_id=season_id,
             max_goals=max_goals,
+            as_of=as_of,
         )
     )
 

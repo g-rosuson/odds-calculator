@@ -4,6 +4,7 @@ import hashlib
 import json
 import logging
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any, Final
@@ -207,6 +208,39 @@ def artifact_path(artifact_dir: Path, model_version: str, training_digest: str) 
     return artifact_dir / f"{model_version}-{training_digest}.pkl"
 
 
+@dataclass(frozen=True)
+class TemporaryFit:
+    """Ratings held in memory. No pickle and no ratings row were written."""
+
+    model: DixonColesModel
+    parameters: ParsedParameters
+    club_ids: dict[str, int]
+    counts: dict[str, int]
+    training_digest: str
+
+
+def fit_temporary(
+    session: Session,
+    matches: Sequence[Match],
+    *,
+    xi: float,
+) -> TemporaryFit:
+    """Fit ratings from these stored matches. Does not publish them."""
+    if not matches:
+        raise NoFinishedMatchesError("No finished matches are available to fit.")
+    frame, club_ids, counts = _training_rows(session, matches)
+    model = DixonColesModel()
+    parameters = model.fit(frame, xi=xi)
+    _require_same_clubs(parameters, club_ids)
+    return TemporaryFit(
+        model=model,
+        parameters=parameters,
+        club_ids=club_ids,
+        counts=counts,
+        training_digest=training_hash(frame),
+    )
+
+
 def publish_ratings(
     session: Session,
     competition: CompetitionSettings,
@@ -222,33 +256,31 @@ def publish_ratings(
     )
     if not matches:
         raise NoFinishedMatchesError("No finished matches are available to publish.")
-    frame, club_ids, counts = _training_rows(session, matches)
-    model = DixonColesModel()
     try:
-        parameters = model.fit(frame, xi=competition.xi)
-        _require_same_clubs(parameters, club_ids)
+        fitted = fit_temporary(session, matches, xi=competition.xi)
     except FitFailedError:
         logger.exception("Fit failed for competition %s", competition.competition_id)
         raise
-    digest = training_hash(frame)
-    path = artifact_path(artifact_dir, competition.model_version, digest)
+    path = artifact_path(
+        artifact_dir, competition.model_version, fitted.training_digest
+    )
     # The file lands before the transaction, so a failed commit cannot publish it.
-    model.save(path)
+    fitted.model.save(path)
     when = _fitted_at(fitted_at)
     try:
         with session.begin_nested():
             artifact = _insert_current(
                 session,
                 competition,
-                parameters,
-                club_ids,
-                counts,
+                fitted.parameters,
+                fitted.club_ids,
+                fitted.counts,
                 path,
-                digest,
+                fitted.training_digest,
                 len(matches),
                 when,
-                model.log_likelihood,
-                model.aic,
+                fitted.model.log_likelihood,
+                fitted.model.aic,
             )
         session.commit()
     except Exception:
