@@ -10,10 +10,10 @@ As a caller, I want a fixture price from the published ratings so that I get eac
 
 ## Definition of done
 
-- [ ] Depends on [TKT-MODEL-001](../model/tkt-model-001-fit-dixon-coles.md)
-- [ ] `app/api/routes/predictions.py` calls `app/services/prediction_service.py`, which calls the prediction module, per the [architecture boundaries](../../specs/architecture/README.md). Response fields live in `app/api/schemas/prediction.py`
-- [ ] The service reloads the pickle when the current artifact id has changed ([NFR-REL-API-002](../../specs/requirements/nfr/reliability/service.md), [ADR-0002](../../specs/architecture/adr/0002-published-ratings.md))
-- [ ] [HTTP-PRD-FIX-001](../../specs/architecture/http/predictions/fixture.md) through [HTTP-PRD-FIX-009](../../specs/architecture/http/predictions/fixture.md) pass with `httpx.ASGITransport`
+- [x] Depends on [TKT-MODEL-001](../model/tkt-model-001-fit-dixon-coles.md)
+- [x] `app/api/routes/predictions.py` calls `app/services/prediction_service.py`, which calls the prediction module, per the [architecture boundaries](../../specs/architecture/README.md). Response fields live in `app/api/schemas/prediction.py`
+- [x] The service reloads the pickle when the current artifact id has changed ([NFR-REL-API-002](../../specs/requirements/nfr/reliability/service.md), [ADR-0002](../../specs/architecture/adr/0002-published-ratings.md))
+- [x] [HTTP-PRD-FIX-001](../../specs/architecture/http/predictions/fixture.md) through [HTTP-PRD-FIX-009](../../specs/architecture/http/predictions/fixture.md) pass with `httpx.ASGITransport`
 
 ## Traces
 

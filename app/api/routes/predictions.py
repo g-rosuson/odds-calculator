@@ -1,10 +1,28 @@
 """HTTP adapter for fixture prices."""
 
-from fastapi import APIRouter
+from collections.abc import Iterator
+from dataclasses import asdict
+from typing import Annotated
 
-from app.services.prediction_service import price_published_fixture
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+
+from app.api.schemas.prediction import FixturePrice
+from app.config import Settings, get_settings
+from app.data.database import open_session
+from app.services.prediction_service import PublishedPrice, price_published_fixture
 
 router = APIRouter()
+
+
+def _request_session() -> Iterator[Session]:
+    """Open a session for one request and close it."""
+    with open_session() as session:
+        yield session
+
+
+SessionDep = Annotated[Session, Depends(_request_session)]
+SettingsDep = Annotated[Settings, Depends(get_settings)]
 
 
 @router.get("/predictions/{home_team_id}/{away_team_id}")
@@ -13,13 +31,23 @@ def price_fixture(
     away_team_id: int,
     competition_id: int,
     season_id: int,
+    session: SessionDep,
+    settings: SettingsDep,
     max_goals: int | None = None,
-) -> None:
+) -> FixturePrice:
     """Price one fixture from published ratings."""
-    price_published_fixture(
-        home_team_id=home_team_id,
-        away_team_id=away_team_id,
-        competition_id=competition_id,
-        season_id=season_id,
-        max_goals=max_goals,
+    return _wire(
+        price_published_fixture(
+            session,
+            settings,
+            home_team_id=home_team_id,
+            away_team_id=away_team_id,
+            competition_id=competition_id,
+            season_id=season_id,
+            max_goals=max_goals,
+        )
     )
+
+
+def _wire(price: PublishedPrice) -> FixturePrice:
+    return FixturePrice.model_validate(asdict(price))
