@@ -20,4 +20,10 @@ jobs:
       - run: uv run ruff format --check
       - run: uv run ruff check
       - run: uv run pytest tests/test_import_direction.py
+      - run: docker compose up -d db --wait --wait-timeout 60
+      - run: uv run alembic upgrade head
+        env:
+          DATABASE_URL: postgresql+psycopg://odds:odds@localhost:5432/odds
       - run: uv run pytest
+        env:
+          DATABASE_URL: postgresql+psycopg://odds:odds@localhost:5432/odds

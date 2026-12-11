@@ -39,3 +39,6 @@ known-third-party = ["alembic"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = [
+    "postgres: needs the Compose Postgres 16 database",
+]
