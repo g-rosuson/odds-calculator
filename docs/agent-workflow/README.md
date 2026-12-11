@@ -6,7 +6,7 @@ This follows Lauren Tan, [All Code Is Slop (Except Mine)](https://ai.engineer/ta
 
 Two events start an agent. Nothing else does.
 
-1. A Linear issue moves to **In Progress**. That starts the agent that does the work. When that pull request has merged, the same agent moves the issue to **Done**.
+1. A Linear issue moves to **In Progress**. That starts the agent that does the work. A move to **Done** starts no agent. The same agent moves the issue to **Done** only after the pull request has merged to the default branch. Until that merge, it leaves the issue where it is.
 2. A pull request merges to **main**. That starts the agent that reviews what just shipped. Main is production.
 
 Keep both off until a bad change already fails a check on its own. Turning them on earlier only makes more changes that nothing can reject.
@@ -24,6 +24,6 @@ When an agent repeats a mistake, remove the option or add a check that fails the
 
 ## Pages
 
-1. [Doing the work](./doing-the-work.md) — Linear starts an agent, the agent opens the pull request, then moves the issue to Done
+1. [Doing the work](./doing-the-work.md) — In Progress starts an agent, Done starts no agent, and the agent moves the issue to Done only after merge
 2. [Reviewing a merge](./reviewing-a-merge.md) — a merge to main starts the review
 3. [Set it up](./set-it-up.md) — create the two routines and the checks

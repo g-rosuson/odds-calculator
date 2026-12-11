@@ -18,7 +18,9 @@ Write the issue so an agent can act on it without guessing. Say what done looks 
 
 Trigger: a Linear issue moves to **In Progress**.
 
-The routine starts one cloud agent for that issue. The agent follows [Doing the work](./doing-the-work.md). It opens the pull request itself. It can comment on the pull request, it can merge when the checks pass, and it can update that Linear issue. After the merge, it moves the issue to **Done**.
+That status is the only one that starts a run. A move to **Done** starts no agent. Stopping inside a run that already started does not meet this.
+
+The routine starts one cloud agent for that issue. The agent follows [Doing the work](./doing-the-work.md). It opens the pull request itself. It can comment on the pull request, and it can merge when the checks pass. The routine can update the Linear issue that started the run. It moves that issue to **Done** only after the pull request has merged to the default branch. Until that merge, it leaves the issue where it is.
 
 It does not run again on later pushes to that pull request. The checks cover those.
 
