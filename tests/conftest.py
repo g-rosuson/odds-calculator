@@ -1,4 +1,4 @@
-"""Postgres session for schema and repository tests."""
+"""Postgres session for tests that use the database."""
 
 import os
 from collections.abc import Iterator
@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.data.database import _engine
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_URL = "postgresql+psycopg://odds:odds@localhost:5432/odds"
 TRUNCATE = """
 TRUNCATE TABLE

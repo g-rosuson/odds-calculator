@@ -1,0 +1,61 @@
+match_date,team_home,team_away,goals_home,goals_away
+2024-08-17,Arsenal,Chelsea,3,0
+2024-08-18,Arsenal,Liverpool,1,2
+2024-08-19,Arsenal,Man City,1,0
+2024-08-20,Arsenal,Newcastle,2,4
+2024-08-21,Arsenal,Brighton,0,1
+2024-08-22,Chelsea,Arsenal,0,1
+2024-08-23,Chelsea,Liverpool,2,1
+2024-08-24,Chelsea,Man City,0,0
+2024-08-25,Chelsea,Newcastle,1,0
+2024-08-26,Chelsea,Brighton,0,1
+2024-08-27,Liverpool,Arsenal,1,2
+2024-08-28,Liverpool,Chelsea,1,1
+2024-08-29,Liverpool,Man City,2,0
+2024-08-30,Liverpool,Newcastle,1,0
+2024-08-31,Liverpool,Brighton,4,1
+2024-09-01,Man City,Arsenal,0,1
+2024-09-02,Man City,Chelsea,1,1
+2024-09-03,Man City,Liverpool,1,2
+2024-09-04,Man City,Newcastle,4,0
+2024-09-05,Man City,Brighton,2,2
+2024-09-06,Newcastle,Arsenal,0,1
+2024-09-07,Newcastle,Chelsea,0,2
+2024-09-08,Newcastle,Liverpool,0,1
+2024-09-09,Newcastle,Man City,0,0
+2024-09-10,Newcastle,Brighton,0,2
+2024-09-11,Brighton,Arsenal,2,2
+2024-09-12,Brighton,Chelsea,3,1
+2024-09-13,Brighton,Liverpool,2,2
+2024-09-14,Brighton,Man City,2,1
+2024-09-15,Brighton,Newcastle,0,0
+2024-09-16,Arsenal,Chelsea,0,0
+2024-09-17,Arsenal,Liverpool,2,0
+2024-09-18,Arsenal,Man City,3,2
+2024-09-19,Arsenal,Newcastle,3,1
+2024-09-20,Arsenal,Brighton,3,2
+2024-09-21,Chelsea,Arsenal,2,1
+2024-09-22,Chelsea,Liverpool,0,0
+2024-09-23,Chelsea,Man City,2,1
+2024-09-24,Chelsea,Newcastle,2,2
+2024-09-25,Chelsea,Brighton,1,0
+2024-09-26,Liverpool,Arsenal,2,1
+2024-09-27,Liverpool,Chelsea,5,0
+2024-09-28,Liverpool,Man City,0,0
+2024-09-29,Liverpool,Newcastle,1,1
+2024-09-30,Liverpool,Brighton,1,1
+2024-10-01,Man City,Arsenal,0,3
+2024-10-02,Man City,Chelsea,1,1
+2024-10-03,Man City,Liverpool,3,1
+2024-10-04,Man City,Newcastle,0,2
+2024-10-05,Man City,Brighton,2,2
+2024-10-06,Newcastle,Arsenal,1,1
+2024-10-07,Newcastle,Chelsea,3,1
+2024-10-08,Newcastle,Liverpool,2,0
+2024-10-09,Newcastle,Man City,1,2
+2024-10-10,Newcastle,Brighton,0,1
+2024-10-11,Brighton,Arsenal,0,1
+2024-10-12,Brighton,Chelsea,2,1
+2024-10-13,Brighton,Liverpool,0,1
+2024-10-14,Brighton,Man City,1,2
+2024-10-15,Brighton,Newcastle,0,1
