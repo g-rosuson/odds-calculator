@@ -1,0 +1,11 @@
+competitions:
+  - competition_id: 1
+    name: ENG Premier League
+    seasons:
+      - 2024-2025
+      - 2025-2026
+      - 2026-2027
+    xi: 0.001
+    min_matches: 5
+    max_goals: 10
+    model_version: dixon-coles-v1

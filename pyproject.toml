@@ -2,11 +2,23 @@
 name = "odds-calculator"
 version = "0.1.0"
 requires-python = ">=3.12"
-# Runtime libraries land in TKT-PLATFORM-001.
-dependencies = []
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi>=0.167.0",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "penaltyblog>=1.13.2",
+    "psycopg[binary]>=3.3.10",
+    "pydantic-settings>=2.16.4",
+    "pyyaml>=6.0.4",
+    "scipy>=1.18.1",
+    "sqlalchemy>=2.1.10",
+    "uvicorn>=0.56.0",
+]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "pytest>=9.2.0",
     "ruff>=0.17.7",
 ]
@@ -14,12 +26,16 @@ dev = [
 [tool.ruff]
 target-version = "py312"
 line-length = 88
+extend-exclude = ["alembic/script.py.mako"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["app"]
+# alembic/ is the migration tree, not an application package.
+known-third-party = ["alembic"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
