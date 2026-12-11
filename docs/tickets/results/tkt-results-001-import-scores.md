@@ -10,9 +10,9 @@ As an operator, I want a command that collects finished Premier League scores so
 
 ## Definition of done
 
-- [ ] Depends on [TKT-MODEL-001](../model/tkt-model-001-fit-dixon-coles.md)
-- [ ] `app/ingestion/footballdata_client.py`, `app/ingestion/importer.py`, and `app/ingestion/cli.py` follow [ADR-0003](../../specs/architecture/adr/0003-idempotent-score-import.md). Tests use a fake `ResultsSource` and `tests/fixtures/results.json` (two seasons, enough clubs to fit, one club under five matches)
-- [ ] [CLI-RES-IMP-001](../../specs/architecture/cli/results/import.md) through [CLI-RES-IMP-005](../../specs/architecture/cli/results/import.md) pass on Compose Postgres
+- [x] Depends on [TKT-MODEL-001](../model/tkt-model-001-fit-dixon-coles.md)
+- [x] `app/ingestion/footballdata_client.py`, `app/ingestion/importer.py`, and `app/ingestion/cli.py` follow [ADR-0003](../../specs/architecture/adr/0003-idempotent-score-import.md). Tests use a fake `ResultsSource` and `tests/fixtures/results.json` (two seasons, enough clubs to fit, one club under five matches)
+- [x] [CLI-RES-IMP-001](../../specs/architecture/cli/results/import.md) through [CLI-RES-IMP-005](../../specs/architecture/cli/results/import.md) pass on Compose Postgres
 
 ## Traces
 

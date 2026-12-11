@@ -20,6 +20,7 @@ from app.data.repositories import (
     add_team_ratings,
     current_artifact,
     current_raw_document,
+    delete_season_matches_except,
     finished_matches,
     get_competition,
     get_team,
@@ -98,6 +99,37 @@ def test_current_raw_document_is_the_row_that_is_not_superseded(
 def test_missing_raw_document_cannot_be_superseded(session: Session) -> None:
     with pytest.raises(LookupError):
         supersede_raw_document(session, 999, SUPERSEDED_AT)
+
+
+def test_delete_season_matches_except_keeps_the_named_fixtures(
+    session: Session,
+) -> None:
+    """ADR-0003. A changed season drops fixtures that are no longer finished."""
+    document = _document(session)
+    home = team_by_name(session, "Arsenal")
+    away = team_by_name(session, "Chelsea")
+    upsert_match(
+        session,
+        _match(
+            home.team_id, away.team_id, document.raw_document_id, fixture_key="keep"
+        ),
+    )
+    upsert_match(
+        session,
+        _match(
+            home.team_id,
+            away.team_id,
+            document.raw_document_id,
+            fixture_key="drop",
+            match_date=date(2024, 8, 18),
+        ),
+    )
+    delete_season_matches_except(session, 1, 2024, ["keep"])
+    assert [match.fixture_key for match in finished_matches(session, 1, [2024])] == [
+        "keep"
+    ]
+    delete_season_matches_except(session, 1, 2024, [])
+    assert finished_matches(session, 1, [2024]) == []
 
 
 def test_finished_matches_filter_by_season_and_date(session: Session) -> None:

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.data.models import (
@@ -156,6 +156,23 @@ def supersede_raw_document(
     if document is None:
         raise LookupError(f"Raw document {raw_document_id} is not stored.")
     document.superseded_at = superseded_at
+    session.flush()
+
+
+def delete_season_matches_except(
+    session: Session,
+    competition_id: int,
+    season_id: int,
+    fixture_keys: Sequence[str],
+) -> None:
+    """Remove season matches whose fixture key is not in the new scores."""
+    statement = delete(Match).where(
+        Match.competition_id == competition_id,
+        Match.season_id == season_id,
+    )
+    if fixture_keys:
+        statement = statement.where(Match.fixture_key.not_in(list(fixture_keys)))
+    session.execute(statement)
     session.flush()
 
 

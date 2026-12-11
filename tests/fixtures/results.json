@@ -1,0 +1,536 @@
+{
+  "seasons": {
+    "2024-2025": [
+      {
+        "fixture_key": "2024-08-17-arsenal-chelsea",
+        "date": "2024-08-17",
+        "team_home": "Arsenal",
+        "team_away": "Chelsea",
+        "goals_home": 3,
+        "goals_away": 0
+      },
+      {
+        "fixture_key": "2024-08-18-arsenal-liverpool",
+        "date": "2024-08-18",
+        "team_home": "Arsenal",
+        "team_away": "Liverpool",
+        "goals_home": 1,
+        "goals_away": 2
+      },
+      {
+        "fixture_key": "2024-08-19-arsenal-manchester-city",
+        "date": "2024-08-19",
+        "team_home": "Arsenal",
+        "team_away": "Manchester City",
+        "goals_home": 1,
+        "goals_away": 0
+      },
+      {
+        "fixture_key": "2024-08-20-arsenal-newcastle-united",
+        "date": "2024-08-20",
+        "team_home": "Arsenal",
+        "team_away": "Newcastle United",
+        "goals_home": 2,
+        "goals_away": 4
+      },
+      {
+        "fixture_key": "2024-08-21-arsenal-brighton",
+        "date": "2024-08-21",
+        "team_home": "Arsenal",
+        "team_away": "Brighton",
+        "goals_home": 0,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-08-22-chelsea-arsenal",
+        "date": "2024-08-22",
+        "team_home": "Chelsea",
+        "team_away": "Arsenal",
+        "goals_home": 0,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-08-23-chelsea-liverpool",
+        "date": "2024-08-23",
+        "team_home": "Chelsea",
+        "team_away": "Liverpool",
+        "goals_home": 2,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-08-24-chelsea-manchester-city",
+        "date": "2024-08-24",
+        "team_home": "Chelsea",
+        "team_away": "Manchester City",
+        "goals_home": 0,
+        "goals_away": 0
+      },
+      {
+        "fixture_key": "2024-08-25-chelsea-newcastle-united",
+        "date": "2024-08-25",
+        "team_home": "Chelsea",
+        "team_away": "Newcastle United",
+        "goals_home": 1,
+        "goals_away": 0
+      },
+      {
+        "fixture_key": "2024-08-26-chelsea-brighton",
+        "date": "2024-08-26",
+        "team_home": "Chelsea",
+        "team_away": "Brighton",
+        "goals_home": 0,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-08-27-liverpool-arsenal",
+        "date": "2024-08-27",
+        "team_home": "Liverpool",
+        "team_away": "Arsenal",
+        "goals_home": 1,
+        "goals_away": 2
+      },
+      {
+        "fixture_key": "2024-08-28-liverpool-chelsea",
+        "date": "2024-08-28",
+        "team_home": "Liverpool",
+        "team_away": "Chelsea",
+        "goals_home": 1,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-08-29-liverpool-manchester-city",
+        "date": "2024-08-29",
+        "team_home": "Liverpool",
+        "team_away": "Manchester City",
+        "goals_home": 2,
+        "goals_away": 0
+      },
+      {
+        "fixture_key": "2024-08-30-liverpool-newcastle-united",
+        "date": "2024-08-30",
+        "team_home": "Liverpool",
+        "team_away": "Newcastle United",
+        "goals_home": 1,
+        "goals_away": 0
+      },
+      {
+        "fixture_key": "2024-08-31-liverpool-brighton",
+        "date": "2024-08-31",
+        "team_home": "Liverpool",
+        "team_away": "Brighton",
+        "goals_home": 4,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-09-01-manchester-city-arsenal",
+        "date": "2024-09-01",
+        "team_home": "Manchester City",
+        "team_away": "Arsenal",
+        "goals_home": 0,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-09-02-manchester-city-chelsea",
+        "date": "2024-09-02",
+        "team_home": "Manchester City",
+        "team_away": "Chelsea",
+        "goals_home": 1,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-09-03-manchester-city-liverpool",
+        "date": "2024-09-03",
+        "team_home": "Manchester City",
+        "team_away": "Liverpool",
+        "goals_home": 1,
+        "goals_away": 2
+      },
+      {
+        "fixture_key": "2024-09-04-manchester-city-newcastle-united",
+        "date": "2024-09-04",
+        "team_home": "Manchester City",
+        "team_away": "Newcastle United",
+        "goals_home": 4,
+        "goals_away": 0
+      },
+      {
+        "fixture_key": "2024-09-05-manchester-city-brighton",
+        "date": "2024-09-05",
+        "team_home": "Manchester City",
+        "team_away": "Brighton",
+        "goals_home": 2,
+        "goals_away": 2
+      },
+      {
+        "fixture_key": "2024-09-06-newcastle-united-arsenal",
+        "date": "2024-09-06",
+        "team_home": "Newcastle United",
+        "team_away": "Arsenal",
+        "goals_home": 0,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-09-07-newcastle-united-chelsea",
+        "date": "2024-09-07",
+        "team_home": "Newcastle United",
+        "team_away": "Chelsea",
+        "goals_home": 0,
+        "goals_away": 2
+      },
+      {
+        "fixture_key": "2024-09-08-newcastle-united-liverpool",
+        "date": "2024-09-08",
+        "team_home": "Newcastle United",
+        "team_away": "Liverpool",
+        "goals_home": 0,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-09-09-newcastle-united-manchester-city",
+        "date": "2024-09-09",
+        "team_home": "Newcastle United",
+        "team_away": "Manchester City",
+        "goals_home": 0,
+        "goals_away": 0
+      },
+      {
+        "fixture_key": "2024-09-10-newcastle-united-brighton",
+        "date": "2024-09-10",
+        "team_home": "Newcastle United",
+        "team_away": "Brighton",
+        "goals_home": 0,
+        "goals_away": 2
+      },
+      {
+        "fixture_key": "2024-09-11-brighton-arsenal",
+        "date": "2024-09-11",
+        "team_home": "Brighton",
+        "team_away": "Arsenal",
+        "goals_home": 2,
+        "goals_away": 2
+      },
+      {
+        "fixture_key": "2024-09-12-brighton-chelsea",
+        "date": "2024-09-12",
+        "team_home": "Brighton",
+        "team_away": "Chelsea",
+        "goals_home": 3,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-09-13-brighton-liverpool",
+        "date": "2024-09-13",
+        "team_home": "Brighton",
+        "team_away": "Liverpool",
+        "goals_home": 2,
+        "goals_away": 2
+      },
+      {
+        "fixture_key": "2024-09-14-brighton-manchester-city",
+        "date": "2024-09-14",
+        "team_home": "Brighton",
+        "team_away": "Manchester City",
+        "goals_home": 2,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-09-15-brighton-newcastle-united",
+        "date": "2024-09-15",
+        "team_home": "Brighton",
+        "team_away": "Newcastle United",
+        "goals_home": 0,
+        "goals_away": 0
+      },
+      {
+        "fixture_key": "2024-09-16-arsenal-chelsea",
+        "date": "2024-09-16",
+        "team_home": "Arsenal",
+        "team_away": "Chelsea",
+        "goals_home": 0,
+        "goals_away": 0
+      },
+      {
+        "fixture_key": "2024-09-17-arsenal-liverpool",
+        "date": "2024-09-17",
+        "team_home": "Arsenal",
+        "team_away": "Liverpool",
+        "goals_home": 2,
+        "goals_away": 0
+      },
+      {
+        "fixture_key": "2024-09-18-arsenal-manchester-city",
+        "date": "2024-09-18",
+        "team_home": "Arsenal",
+        "team_away": "Manchester City",
+        "goals_home": 3,
+        "goals_away": 2
+      },
+      {
+        "fixture_key": "2024-09-19-arsenal-newcastle-united",
+        "date": "2024-09-19",
+        "team_home": "Arsenal",
+        "team_away": "Newcastle United",
+        "goals_home": 3,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-09-20-arsenal-brighton",
+        "date": "2024-09-20",
+        "team_home": "Arsenal",
+        "team_away": "Brighton",
+        "goals_home": 3,
+        "goals_away": 2
+      },
+      {
+        "fixture_key": "2024-09-21-chelsea-arsenal",
+        "date": "2024-09-21",
+        "team_home": "Chelsea",
+        "team_away": "Arsenal",
+        "goals_home": 2,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-09-22-chelsea-liverpool",
+        "date": "2024-09-22",
+        "team_home": "Chelsea",
+        "team_away": "Liverpool",
+        "goals_home": 0,
+        "goals_away": 0
+      },
+      {
+        "fixture_key": "2024-09-23-chelsea-manchester-city",
+        "date": "2024-09-23",
+        "team_home": "Chelsea",
+        "team_away": "Manchester City",
+        "goals_home": 2,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-09-24-chelsea-newcastle-united",
+        "date": "2024-09-24",
+        "team_home": "Chelsea",
+        "team_away": "Newcastle United",
+        "goals_home": 2,
+        "goals_away": 2
+      },
+      {
+        "fixture_key": "2024-09-25-chelsea-brighton",
+        "date": "2024-09-25",
+        "team_home": "Chelsea",
+        "team_away": "Brighton",
+        "goals_home": 1,
+        "goals_away": 0
+      },
+      {
+        "fixture_key": "2024-09-26-liverpool-arsenal",
+        "date": "2024-09-26",
+        "team_home": "Liverpool",
+        "team_away": "Arsenal",
+        "goals_home": 2,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-09-27-liverpool-chelsea",
+        "date": "2024-09-27",
+        "team_home": "Liverpool",
+        "team_away": "Chelsea",
+        "goals_home": 5,
+        "goals_away": 0
+      },
+      {
+        "fixture_key": "2024-09-28-liverpool-manchester-city",
+        "date": "2024-09-28",
+        "team_home": "Liverpool",
+        "team_away": "Manchester City",
+        "goals_home": 0,
+        "goals_away": 0
+      },
+      {
+        "fixture_key": "2024-09-29-liverpool-newcastle-united",
+        "date": "2024-09-29",
+        "team_home": "Liverpool",
+        "team_away": "Newcastle United",
+        "goals_home": 1,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-09-30-liverpool-brighton",
+        "date": "2024-09-30",
+        "team_home": "Liverpool",
+        "team_away": "Brighton",
+        "goals_home": 1,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-10-01-manchester-city-arsenal",
+        "date": "2024-10-01",
+        "team_home": "Manchester City",
+        "team_away": "Arsenal",
+        "goals_home": 0,
+        "goals_away": 3
+      },
+      {
+        "fixture_key": "2024-10-02-manchester-city-chelsea",
+        "date": "2024-10-02",
+        "team_home": "Manchester City",
+        "team_away": "Chelsea",
+        "goals_home": 1,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-10-03-manchester-city-liverpool",
+        "date": "2024-10-03",
+        "team_home": "Manchester City",
+        "team_away": "Liverpool",
+        "goals_home": 3,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-10-04-manchester-city-newcastle-united",
+        "date": "2024-10-04",
+        "team_home": "Manchester City",
+        "team_away": "Newcastle United",
+        "goals_home": 0,
+        "goals_away": 2
+      },
+      {
+        "fixture_key": "2024-10-05-manchester-city-brighton",
+        "date": "2024-10-05",
+        "team_home": "Manchester City",
+        "team_away": "Brighton",
+        "goals_home": 2,
+        "goals_away": 2
+      },
+      {
+        "fixture_key": "2024-10-06-newcastle-united-arsenal",
+        "date": "2024-10-06",
+        "team_home": "Newcastle United",
+        "team_away": "Arsenal",
+        "goals_home": 1,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-10-07-newcastle-united-chelsea",
+        "date": "2024-10-07",
+        "team_home": "Newcastle United",
+        "team_away": "Chelsea",
+        "goals_home": 3,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-10-08-newcastle-united-liverpool",
+        "date": "2024-10-08",
+        "team_home": "Newcastle United",
+        "team_away": "Liverpool",
+        "goals_home": 2,
+        "goals_away": 0
+      },
+      {
+        "fixture_key": "2024-10-09-newcastle-united-manchester-city",
+        "date": "2024-10-09",
+        "team_home": "Newcastle United",
+        "team_away": "Manchester City",
+        "goals_home": 1,
+        "goals_away": 2
+      },
+      {
+        "fixture_key": "2024-10-10-newcastle-united-brighton",
+        "date": "2024-10-10",
+        "team_home": "Newcastle United",
+        "team_away": "Brighton",
+        "goals_home": 0,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-10-11-brighton-arsenal",
+        "date": "2024-10-11",
+        "team_home": "Brighton",
+        "team_away": "Arsenal",
+        "goals_home": 0,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-10-12-brighton-chelsea",
+        "date": "2024-10-12",
+        "team_home": "Brighton",
+        "team_away": "Chelsea",
+        "goals_home": 2,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-10-13-brighton-liverpool",
+        "date": "2024-10-13",
+        "team_home": "Brighton",
+        "team_away": "Liverpool",
+        "goals_home": 0,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2024-10-14-brighton-manchester-city",
+        "date": "2024-10-14",
+        "team_home": "Brighton",
+        "team_away": "Manchester City",
+        "goals_home": 1,
+        "goals_away": 2
+      },
+      {
+        "fixture_key": "2024-10-15-brighton-newcastle-united",
+        "date": "2024-10-15",
+        "team_home": "Brighton",
+        "team_away": "Newcastle United",
+        "goals_home": 0,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2025-05-25-arsenal-chelsea",
+        "date": "2025-05-25",
+        "team_home": "Arsenal",
+        "team_away": "Chelsea",
+        "goals_home": null,
+        "goals_away": null
+      },
+      {
+        "fixture_key": "2025-05-24-arsenal-liverpool",
+        "date": "2025-05-24",
+        "team_home": "Arsenal",
+        "team_away": "Liverpool",
+        "goals_home": 1,
+        "goals_away": null
+      }
+    ],
+    "2025-2026": [
+      {
+        "fixture_key": "2025-08-16-luton-arsenal",
+        "date": "2025-08-16",
+        "team_home": "Luton",
+        "team_away": "Arsenal",
+        "goals_home": 1,
+        "goals_away": 2
+      },
+      {
+        "fixture_key": "2025-08-23-chelsea-luton",
+        "date": "2025-08-23",
+        "team_home": "Chelsea",
+        "team_away": "Luton",
+        "goals_home": 2,
+        "goals_away": 0
+      },
+      {
+        "fixture_key": "2025-08-30-luton-liverpool",
+        "date": "2025-08-30",
+        "team_home": "Luton",
+        "team_away": "Liverpool",
+        "goals_home": 1,
+        "goals_away": 1
+      },
+      {
+        "fixture_key": "2025-09-13-manchester-city-luton",
+        "date": "2025-09-13",
+        "team_home": "Manchester City",
+        "team_away": "Luton",
+        "goals_home": 3,
+        "goals_away": 1
+      }
+    ]
+  }
+}
